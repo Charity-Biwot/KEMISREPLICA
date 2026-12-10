@@ -10,11 +10,9 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Controllers and API documentation
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// 2. CORS configuration for Angular
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
@@ -25,27 +23,22 @@ builder.Services.AddCors(options =>
     });
 });
 
-// 3. Database configuration
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 4. Password hashing for AppUser
 builder.Services.AddScoped<
     IPasswordHasher<AppUser>,
     PasswordHasher<AppUser>>();
 
-// 5. Application services
 builder.Services.AddScoped<InstitutionOnboardingService>();
 builder.Services.AddScoped<InstitutionWorkflowService>();
 builder.Services.AddScoped<TokenService>();
 
-// 6. Email service
 builder.Services.AddScoped<
     IInstitutionEmailSender,
-    LoggingEmailSender>();
+    SmtpEmailSender>();
 
-// 7. JWT configuration
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key is not configured.");
 
@@ -65,7 +58,6 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    // Preserve original JWT claim names such as "sub" and "role".
     options.MapInboundClaims = false;
 
     options.TokenValidationParameters = new TokenValidationParameters
@@ -86,28 +78,68 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// 8. Authorization
 builder.Services.AddAuthorization();
 
-// 9. Build application
 var app = builder.Build();
 
-// 10. OpenAPI in development
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.MapPost(
+        "/api/dev/email-test",
+        async Task<IResult> (
+            IInstitutionEmailSender emailSender,
+            IConfiguration configuration,
+            CancellationToken ct) =>
+        {
+            var recipient =
+                configuration["EmailSettings:SenderEmail"];
+
+            if (string.IsNullOrWhiteSpace(recipient))
+            {
+                return Results.BadRequest(
+                    "Test email recipient is not configured.");
+            }
+
+            try
+            {
+                await emailSender.SendAsync(
+                    recipient,
+                    "KEMIS Email Test",
+                    "Congratulations! Your KEMIS application has successfully sent a test email using Gmail SMTP.",
+                    ct);
+
+                return Results.Ok(
+                    "Test email sent. Check your Gmail inbox.");
+            }
+            catch (Exception)
+            {
+                return Results.Problem(
+                    "Email sending failed. Check the backend logs.");
+            }
+        });
 }
 
-// 11. Middleware pipeline
-// app.UseHttpsRedirection(); // Temporarily disabled for local HTTP testing
 
 app.UseCors("AllowAngular");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// 12. Map controllers
 app.MapControllers();
 
-// 13. Start application
+// One-time ULI backfill for learners registered before ULIs existed.
+// Runs only when "Uli": { "RunBackfill": true } is set in appsettings.Development.json.
+// Apply the AddLearnerUli migration first, then switch the setting off again.
+if (app.Configuration.GetValue<bool>("Uli:RunBackfill"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+    var updated = await UliBackfill.RunAsync(db);
+
+    app.Logger.LogInformation("ULI backfill: {Count} learners updated.", updated);
+}
+
 app.Run();

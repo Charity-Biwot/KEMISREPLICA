@@ -66,6 +66,10 @@ export class Login {
             destination = '/cde-dashboard';
             break;
 
+            case 'HOI':
+             destination = '/hoi/learner-registration';
+             break;
+
           case 'CQASO':
             destination = '/cqaso-dashboard';
             break;

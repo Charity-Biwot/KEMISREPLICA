@@ -1,0 +1,101 @@
+
+<div class="hoi-app">
+
+  <!-- SIDEBAR -->
+  <aside class="hoi-sidebar">
+
+    <div class="sidebar-brand">
+      <img src="/images/image.png"
+           alt="Republic of Kenya coat of arms">
+      <div>
+        <strong>KEMIS</strong>
+        <small>Education Management</small>
+      </div>
+    </div>
+
+    <div class="sidebar-profile">
+      <div class="profile-icon">HOI</div>
+      <div class="profile-details">
+        <strong>{{ userName }}</strong>
+        <small>Head of Institution</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-navigation" aria-label="HOI navigation">
+
+      <a routerLink="/hoi/learner-registration"
+         routerLinkActive="active"
+         class="nav-item">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M19 8v6M22 11h-6"/>
+        </svg>
+
+        <span>Learner Registration</span>
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="role-label">Signed in as</span>
+      <strong>{{ role }}</strong>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="hoi-main">
+
+    <header class="hoi-topbar">
+
+      <div class="topbar-heading">
+        <h1>Institution Portal</h1>
+        <p>Kenya Education Management Information System</p>
+      </div>
+
+      <div class="topbar-user">
+
+        <div class="user-information">
+          <strong>{{ userName }}</strong>
+          <small>{{ county || 'Institution' }}</small>
+        </div>
+
+        <button type="button"
+                class="logout-button"
+                (click)="logout()">
+
+          <svg viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+
+          <span>Log Out</span>
+        </button>
+
+      </div>
+
+    </header>
+
+    <main class="hoi-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+</div>
+

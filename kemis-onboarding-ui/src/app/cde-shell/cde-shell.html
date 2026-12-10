@@ -10,7 +10,7 @@
 
     <nav class="sidebar-navigation" aria-label="CDE main navigation">
 
-      <a routerLink="/cde-dashboard"
+      <a [routerLink]="dashboardRoute"
          routerLinkActive="active"
          [routerLinkActiveOptions]="{ exact: true }"
          class="nav-item">
@@ -101,9 +101,9 @@
             <option *ngIf="!educationLevels?.length" disabled>
               Loading levels...
             </option>
-
             <option *ngFor="let level of educationLevels"
-                    [value]="level">
+                    [value]="level"
+                    [selected]="level === selectedLevel">
               {{ level }}
             </option>
 
@@ -139,7 +139,7 @@
 
         <span class="user">
           <strong>{{ userName }}</strong>
-          <small>{{ county || 'County' }} County</small>
+          <small>{{ county || 'Baringo' }} County</small>
         </span>
 
         <!-- CARET + POWER ICON: click to open the account menu -->
@@ -164,7 +164,7 @@
           </summary>
 
           <div class="account-dropdown">
-            <a routerLink="/cde-dashboard"
+            <a [routerLink]="dashboardRoute"
                (click)="accountMenu.open = false">Dashboard</a>
 
             <a routerLink="/change-password"

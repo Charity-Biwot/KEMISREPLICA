@@ -19,7 +19,10 @@ import { CdeShell } from './cde-shell/cde-shell';
 import { QasoDashboardComponent } from './qaso-dashboard/qaso-dashboard.component';
 import { QasoInstitutionDetails } from './components/qaso-institution-details/qaso-institution-details';
 
-import { cdeGuard } from './services/auth.guard';
+import { LearnerRegistration } from './features/hoi/learner-registration/learner-registration';
+import { RegisteredLearners } from './features/hoi/registered-learners/registered-learners';
+
+import { cdeGuard, roleGuard } from './services/auth.guard';
 
 export const routes: Routes = [
   {
@@ -36,7 +39,30 @@ export const routes: Routes = [
     component: InstitutionOnboarding
   },
 
-  // Shared shell for all officer dashboards and pages
+  // HOI pages - reuse the shared CDE shell
+  {
+    path: 'hoi',
+    component: CdeShell,
+    canActivate: [roleGuard],
+    data: { roles: ['HOI'] },
+    children: [
+      {
+        path: '',
+        redirectTo: 'learner-registration',
+        pathMatch: 'full'
+      },
+      {
+        path: 'learner-registration',
+        component: LearnerRegistration
+      },
+      {
+        path: 'registered-learners',
+        component: RegisteredLearners
+      }
+    ]
+  },
+
+  // Shared shell for CDE, SCDE and QASO
   {
     path: '',
     component: CdeShell,
@@ -69,7 +95,7 @@ export const routes: Routes = [
         canActivate: [cdeGuard]
       },
 
-      // SCDE pages - existing components and paths
+      // SCDE pages
       {
         path: 'scde-dashboard',
         component: ScdeDashboard
@@ -83,7 +109,7 @@ export const routes: Routes = [
         component: ScdeReport
       },
 
-      // QASO pages - existing components and paths
+      // QASO pages
       {
         path: 'qaso-dashboard',
         component: QasoDashboardComponent

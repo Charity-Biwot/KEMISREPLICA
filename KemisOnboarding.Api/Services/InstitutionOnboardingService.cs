@@ -28,14 +28,22 @@ public class InstitutionOnboardingService
     private readonly ApplicationDbContext _db;
     private readonly IWebHostEnvironment _env;
     private readonly IConfiguration _config;
+    private readonly IInstitutionEmailSender _emailSender;
+    private readonly ILogger<InstitutionOnboardingService> _logger;
 
-    public InstitutionOnboardingService(ApplicationDbContext db, IWebHostEnvironment env, IConfiguration config)
+    public InstitutionOnboardingService(
+        ApplicationDbContext db,
+        IWebHostEnvironment env,
+        IConfiguration config,
+        IInstitutionEmailSender emailSender,
+        ILogger<InstitutionOnboardingService> logger)
     {
         _db = db;
         _env = env;
         _config = config;
+        _emailSender = emailSender;
+        _logger = logger;
     }
-
 
     public async Task<CreateDraftResponse> CreateDraftAsync(InstitutionApplicationDto dto)
     {
@@ -74,7 +82,6 @@ public class InstitutionOnboardingService
         return ToView(institution);
     }
 
-
     public async Task UploadCertificateAsync(int id, string resumeCode, IFormFile file)
     {
         var institution = await GetOwnedAsync(id, resumeCode);
@@ -100,6 +107,7 @@ public class InstitutionOnboardingService
 
         var fileName = $"{institution.Id}-{Guid.NewGuid():N}{extension}";
         var fullPath = Path.Combine(folder, fileName);
+
         await using (var stream = File.Create(fullPath))
         {
             await file.CopyToAsync(stream);
@@ -109,7 +117,6 @@ public class InstitutionOnboardingService
         institution.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
     }
-
 
     public async Task<InstitutionApplicationView> SubmitAsync(int id, string resumeCode, SubmitRequest request)
     {
@@ -124,67 +131,174 @@ public class InstitutionOnboardingService
         var matches = await FindPossibleDuplicatesAsync(institution);
         if (matches.Count > 0 && !request.AcknowledgeDuplicateWarning)
         {
-            throw new OnboardingException(409,
-                "Possible duplicate institutions were found. Review them and confirm to continue.", matches);
+            throw new OnboardingException(
+                409,
+                "Possible duplicate institutions were found. Review them and confirm to continue.",
+                matches);
         }
 
+        // HOI submits the application.
+        // It remains Submitted while awaiting payment.
+        // CDE notification and email happen only after payment.
         institution.Status = OnboardingStatus.Submitted;
         institution.SubmittedAt = DateTime.UtcNow;
         institution.ApplicationFee = _config.GetValue<decimal>("Onboarding:ApplicationFee", 0m);
         institution.UpdatedAt = DateTime.UtcNow;
+
         await _db.SaveChangesAsync();
 
         return ToView(institution);
     }
 
-
     public async Task<InstitutionApplicationView> ConfirmPaymentAsync(int id, string resumeCode)
     {
+        _logger.LogInformation("ConfirmPaymentAsync called for institution {Id}", id);
+
         var institution = await GetOwnedAsync(id, resumeCode);
 
+        // Prevent duplicate notifications and emails if payment was already confirmed.
         if (institution.Status == OnboardingStatus.InApproval)
-            return ToView(institution); // already paid, so calling it twice is safe
+            return ToView(institution);
 
         if (institution.Status != OnboardingStatus.Submitted)
             throw new OnboardingException(409, "Submit the application before paying.");
 
+        // Confirm payment.
         institution.PaymentReference = institution.ApplicationFee == 0
             ? "NO-FEE"
             : "MOCK-" + Guid.NewGuid().ToString("N")[..10].ToUpperInvariant();
-        institution.PaidAt = DateTime.UtcNow;
 
+        institution.PaidAt = DateTime.UtcNow;
         institution.Status = OnboardingStatus.InApproval;
         institution.ApprovalStartedAt = DateTime.UtcNow;
         institution.UpdatedAt = DateTime.UtcNow;
+
+        // Save payment and application status first.
         await _db.SaveChangesAsync();
+
+        // Find the active CDE responsible for this institution's county.
+        var cde = await _db.Users.FirstOrDefaultAsync(u =>
+            u.Role == AppRoles.CDE &&
+            u.County == institution.County &&
+            u.IsActive);
+
+        if (cde == null)
+        {
+            _logger.LogWarning(
+                "No active CDE was found for county {County}. Institution {InstitutionId} has been paid but no CDE notification was created.",
+                institution.County,
+                institution.Id);
+        }
+        else
+        {
+            // Create the CDE in-app notification.
+            try
+            {
+                _db.Notifications.Add(new Notification
+                {
+                    RecipientUserId = cde.Id,
+                    InstitutionId = institution.Id,
+                    Type = NotificationType.ApprovalRequested,
+                    Message = $"A new institution application for {institution.Name} has been paid and is ready for your review."
+                });
+
+                await _db.SaveChangesAsync();
+
+                _logger.LogInformation(
+                    "CDE in-app notification created for institution {InstitutionId}, CDE {CdeId}.",
+                    institution.Id,
+                    cde.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to create CDE in-app notification for institution {InstitutionId}.",
+                    institution.Id);
+            }
+        }
+
+        // Send the test email after payment confirmation.
+        // This is independent of whether a CDE was found.
+        var testRecipient = _config["EmailSettings:TestRecipientEmail"];
+
+        if (!string.IsNullOrWhiteSpace(testRecipient))
+        {
+            try
+            {
+                var subject = $"Institution Application Ready for CDE Review: {institution.Name}";
+
+                var body =
+                    $"Dear KEMIS Team,\n\n" +
+                    $"An institution application has been paid and is now ready for CDE review.\n\n" +
+                    $"Institution: {institution.Name}\n" +
+                    $"UIC: {institution.Uic}\n" +
+                    $"County: {institution.County}\n" +
+                    $"Sub-county: {institution.SubCounty}\n" +
+                    $"Payment Reference: {institution.PaymentReference}\n" +
+                    $"Payment Date: {institution.PaidAt:dd MMM yyyy HH:mm} UTC\n\n" +
+                    $"Please log in to KEMIS to review the application.\n\n" +
+                    $"KEMIS Notifications";
+
+                await _emailSender.SendAsync(testRecipient, subject, body);
+
+                _logger.LogInformation(
+                    "Payment confirmation test email sent to {Recipient} for institution {InstitutionId}.",
+                    testRecipient,
+                    institution.Id);
+            }
+            catch (Exception ex)
+            {
+                // Email failure must not undo successful payment confirmation.
+                _logger.LogError(
+                    ex,
+                    "Failed to send payment confirmation email for institution {InstitutionId}.",
+                    institution.Id);
+            }
+        }
+        else
+        {
+            _logger.LogWarning(
+                "Test email recipient is not configured. Payment confirmation email was not sent for institution {InstitutionId}.",
+                institution.Id);
+        }
 
         return ToView(institution);
     }
 
-
     private async Task<Institution> GetOwnedAsync(int id, string resumeCode)
     {
         var institution = await _db.Institutions.FirstOrDefaultAsync(i => i.Id == id);
-        if (institution == null || string.IsNullOrWhiteSpace(resumeCode) ||
+
+        if (institution == null ||
+            string.IsNullOrWhiteSpace(resumeCode) ||
             institution.ResumeCodeHash != Hash(resumeCode))
         {
             throw new OnboardingException(404, "Application not found.");
         }
+
         return institution;
     }
 
     private static void EnsureDraft(Institution institution)
     {
         if (institution.Status != OnboardingStatus.Draft)
-            throw new OnboardingException(409, "This application has already been submitted and can no longer be edited.");
+            throw new OnboardingException(
+                409,
+                "This application has already been submitted and can no longer be edited.");
     }
 
     private async Task EnsureUicIsUniqueAsync(string uic, int? exceptId)
     {
         var normalized = uic.Trim().ToUpperInvariant();
-        var exists = await _db.Institutions.AnyAsync(i => i.Uic == normalized && i.Id != exceptId);
+
+        var exists = await _db.Institutions.AnyAsync(
+            i => i.Uic == normalized && i.Id != exceptId);
+
         if (exists)
-            throw new OnboardingException(409, "This institutional code is already in use. Enter a unique code.");
+            throw new OnboardingException(
+                409,
+                "This institutional code is already in use. Enter a unique code.");
     }
 
     private async Task<List<DuplicateMatchDto>> FindPossibleDuplicatesAsync(Institution current)
@@ -194,7 +308,8 @@ public class InstitutionOnboardingService
         var candidates = await _db.Institutions
             .Where(i => i.Id != current.Id && i.Status != OnboardingStatus.Draft)
             .Where(i =>
-                (i.NormalizedName == current.NormalizedName && i.Level == current.Level &&
+                (i.NormalizedName == current.NormalizedName &&
+                 i.Level == current.Level &&
                  i.SubCounty.ToLower() == subCounty)
                 ||
                 (current.NormalizedCertificateNumber != null &&
@@ -203,8 +318,10 @@ public class InstitutionOnboardingService
 
         return candidates.Select(i =>
         {
-            var sameCertificate = current.NormalizedCertificateNumber != null &&
-                                  i.NormalizedCertificateNumber == current.NormalizedCertificateNumber;
+            var sameCertificate =
+                current.NormalizedCertificateNumber != null &&
+                i.NormalizedCertificateNumber == current.NormalizedCertificateNumber;
+
             return new DuplicateMatchDto
             {
                 InstitutionId = i.Id,
@@ -248,6 +365,7 @@ public class InstitutionOnboardingService
         i.AccommodationType = dto.AccommodationType;
 
         i.HasCertificate = dto.HasCertificate;
+
         if (dto.HasCertificate)
         {
             i.CertificateNumber = dto.CertificateNumber!.Trim();
@@ -270,8 +388,12 @@ public class InstitutionOnboardingService
 
     private static void DeleteCertificateFile(Institution institution)
     {
-        if (!string.IsNullOrEmpty(institution.CertificateFilePath) && File.Exists(institution.CertificateFilePath))
+        if (!string.IsNullOrEmpty(institution.CertificateFilePath) &&
+            File.Exists(institution.CertificateFilePath))
+        {
             File.Delete(institution.CertificateFilePath);
+        }
+
         institution.CertificateFilePath = null;
     }
 

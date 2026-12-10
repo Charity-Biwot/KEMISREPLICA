@@ -1,24 +1,36 @@
 
 import { HttpInterceptorFn } from '@angular/common/http';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
-  // localStorage is only available in the browser.
-  if (typeof localStorage === 'undefined') {
+  const platformId = inject(PLATFORM_ID);
+
+  console.log('AUTH INTERCEPTOR RUNNING:', req.url);
+
+  // Do not access localStorage during server-side rendering.
+  if (!isPlatformBrowser(platformId)) {
+    console.log('Server-side request: localStorage unavailable.');
     return next(req);
   }
 
   const token = localStorage.getItem('kemis_token');
 
-  if (token) {
-    const authRequest = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
-    });
+  console.log('TOKEN FOUND:', !!token);
 
-    return next(authRequest);
+  if (!token) {
+    console.warn('No authentication token found.');
+    return next(req);
   }
 
-  return next(req);
+  const authRequest = req.clone({
+    setHeaders: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  console.log('AUTHORIZATION HEADER ATTACHED');
+
+  return next(authRequest);
 };

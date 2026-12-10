@@ -42,6 +42,9 @@ namespace KemisOnboarding.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -57,6 +60,8 @@ namespace KemisOnboarding.Api.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("InstitutionId");
 
                     b.ToTable("Users");
                 });
@@ -317,6 +322,132 @@ namespace KemisOnboarding.Api.Migrations
                     b.ToTable("InstitutionAssignments");
                 });
 
+            modelBuilder.Entity("KemisOnboarding.Api.Models.Learner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdmissionNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("BirthCertificateDocumentPath")
+                        .HasColumnType("text");
+
+                    b.Property<string>("BirthCertificateNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CitizenshipStatus")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CountyOfBirth")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DateOfBirth")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FatherFullName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FatherIdDocumentPath")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FatherPhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Grade")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("GuardianFullName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("GuardianIdNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("GuardianPhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("HasSpecialNeeds")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("IsOrphan")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("KnecAssessmentNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("LocationOfBirth")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MiddleName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("MotherFullName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MotherIdDocumentPath")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MotherPhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PassportPhotoPath")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SpecialNeedsType")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SubCountyOfBirth")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Uli")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Uli")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "AdmissionNumber")
+                        .IsUnique();
+
+                    b.ToTable("Learners");
+                });
+
             modelBuilder.Entity("KemisOnboarding.Api.Models.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -496,6 +627,16 @@ namespace KemisOnboarding.Api.Migrations
                     b.ToTable("StoredFiles");
                 });
 
+            modelBuilder.Entity("KemisOnboarding.Api.Models.AppUser", b =>
+                {
+                    b.HasOne("KemisOnboarding.Api.Models.Institution", "Institution")
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Institution");
+                });
+
             modelBuilder.Entity("KemisOnboarding.Api.Models.InspectionEvidence", b =>
                 {
                     b.HasOne("KemisOnboarding.Api.Models.QasoInspection", "QasoInspection")
@@ -531,6 +672,17 @@ namespace KemisOnboarding.Api.Migrations
                         .WithMany()
                         .HasForeignKey("InstitutionId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Institution");
+                });
+
+            modelBuilder.Entity("KemisOnboarding.Api.Models.Learner", b =>
+                {
+                    b.HasOne("KemisOnboarding.Api.Models.Institution", "Institution")
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Institution");

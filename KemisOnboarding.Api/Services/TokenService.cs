@@ -1,3 +1,4 @@
+
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -17,11 +18,20 @@ public class TokenService
 
     public (string Token, DateTime ExpiresAt) Create(AppUser user)
     {
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-        var expires = DateTime.UtcNow.AddMinutes(int.Parse(_config["Jwt:ExpiryMinutes"] ?? "480"));
+        var key = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(_config["Jwt:Key"]!)
+        );
 
-        var claims = new[]
+        var creds = new SigningCredentials(
+            key,
+            SecurityAlgorithms.HmacSha256
+        );
+
+        var expires = DateTime.UtcNow.AddMinutes(
+            int.Parse(_config["Jwt:ExpiryMinutes"] ?? "480")
+        );
+
+        var claims = new List<Claim>
         {
             new Claim("sub", user.Id.ToString()),
             new Claim("email", user.Email),
@@ -29,13 +39,26 @@ public class TokenService
             new Claim("role", user.Role)
         };
 
+        // Include the institution ID when the user is linked
+        // to an institution.
+        if (user.InstitutionId.HasValue)
+        {
+            claims.Add(
+                new Claim("institutionId", user.InstitutionId.Value.ToString())
+            );
+        }
+
         var jwt = new JwtSecurityToken(
             issuer: _config["Jwt:Issuer"],
             audience: _config["Jwt:Audience"],
             claims: claims,
             expires: expires,
-            signingCredentials: creds);
+            signingCredentials: creds
+        );
 
-        return (new JwtSecurityTokenHandler().WriteToken(jwt), expires);
+        return (
+            new JwtSecurityTokenHandler().WriteToken(jwt),
+            expires
+        );
     }
 }

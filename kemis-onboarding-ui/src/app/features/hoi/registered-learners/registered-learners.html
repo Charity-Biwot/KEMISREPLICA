@@ -1,0 +1,177 @@
+
+<div class="registered-learners-page">
+
+  <div class="page-heading">
+    <div>
+      <h2>Registered Learners</h2>
+      <p>View and manage learners registered in your institution.</p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      (click)="loadLearners()"
+      [disabled]="loading">
+      {{ loading ? 'Loading...' : 'Refresh List' }}
+    </button>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-icon">
+      <svg viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="1.8"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M19 8v6M22 11h-6"/>
+      </svg>
+    </div>
+
+    <div>
+      <span>Total Registered Learners</span>
+      <strong>{{ totalLearners }}</strong>
+    </div>
+  </div>
+
+  <div class="learners-card">
+
+    <div class="table-heading">
+      <div>
+        <h3>Learner Records</h3>
+        <p>List of learners registered under your institution</p>
+      </div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+        </svg>
+
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Search name, admission no. or grade">
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="message loading-message">
+      Loading registered learners...
+    </div>
+
+    <div *ngIf="errorMessage && !loading"
+         class="message error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div class="table-wrapper"
+         *ngIf="!loading && !errorMessage">
+
+      <table *ngIf="filteredLearners.length > 0; else noLearners">
+
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Admission Number</th>
+            <th>Learner Name</th>
+            <th>Date of Birth</th>
+            <th>Gender</th>
+            <th>Grade</th>
+            <th>County of Birth</th>
+            <th>SNE</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let learner of filteredLearners; let i = index">
+
+            <td>{{ i + 1 }}</td>
+
+            <td class="admission-number">
+              {{ learner.admissionNumber }}
+            </td>
+
+            <td class="learner-name">
+              {{ learner.firstName }}
+              {{ learner.middleName ? learner.middleName + ' ' : '' }}
+              {{ learner.lastName }}
+            </td>
+
+            <td>
+              {{ learner.dateOfBirth | date:'dd MMM yyyy' }}
+            </td>
+
+            <td>{{ learner.gender }}</td>
+
+            <td>{{ learner.grade }}</td>
+
+            <td>
+              {{ learner.countyOfBirth || '—' }}
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.inactive]="!learner.hasSpecialNeeds">
+                {{ learner.hasSpecialNeeds ? 'Yes' : 'No' }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.inactive]="!learner.isActive">
+                {{ learner.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+      <ng-template #noLearners>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
+              <path d="M19 8v6M22 11h-6"/>
+            </svg>
+          </div>
+
+          <h3>
+            {{ searchTerm ? 'No matching learners found' : 'No learners registered yet' }}
+          </h3>
+
+          <p>
+            {{ searchTerm
+              ? 'Try a different name, admission number or grade.'
+              : 'Registered learners will appear here once they have been added.' }}
+          </p>
+        </div>
+      </ng-template>
+
+    </div>
+
+    <div class="table-footer"
+         *ngIf="!loading && !errorMessage && learners.length > 0">
+      Showing {{ filteredLearners.length }} of {{ totalLearners }} learners
+    </div>
+
+  </div>
+
+</div>

@@ -36,6 +36,15 @@ public static class AppRoles
     public const string SCDE = "SCDE";
     public const string QASO = "QASO";
     public const string CQASO = "CQASO";
+    public const string HOI = "HOI";
 
-    public static readonly string[] All = { Admin, CDE, SCDE, QASO, CQASO };
+    public static readonly string[] All =
+    {
+        Admin,
+        CDE,
+        SCDE,
+        QASO,
+        CQASO,
+        HOI
+    };
 }

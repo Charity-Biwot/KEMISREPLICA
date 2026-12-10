@@ -31,18 +31,19 @@ export class CdeShell implements OnInit {
 
   userName = 'CDE';
   role = 'CDE';
+  dashboardRoute = '/cde-dashboard';
   county = '';
   unread = 0;
 
-  // Sidebar collapse state
   sidebarCollapsed = false;
 
   toggleSidebar(): void {
     this.sidebarCollapsed = !this.sidebarCollapsed;
   }
 
-  // Education levels available in the top-bar dropdown.
-  educationLevels: string[] = [
+  educationLevels: string[] = [];
+
+  private readonly fallbackLevels: string[] = [
     'Junior School',
     'Primary School',
     'Senior School'
@@ -63,6 +64,7 @@ export class CdeShell implements OnInit {
     }
 
     this.loadUserDetails();
+    this.loadEducationLevels();
     this.refreshUnread();
 
     this.router.events
@@ -81,11 +83,44 @@ export class CdeShell implements OnInit {
       if (user) {
         this.userName = user.fullName || 'CDE';
         this.role = user.role || 'CDE';
+
+        const normalizedRole = this.role.trim().toUpperCase();
+
+        if (normalizedRole === 'SCDE') {
+          this.dashboardRoute = '/scde-dashboard';
+        } else if (normalizedRole === 'QASO') {
+          this.dashboardRoute = '/qaso-dashboard';
+        } else if (normalizedRole === 'HOI') {
+          this.dashboardRoute = '/hoi/learner-registration';
+        } else {
+          this.dashboardRoute = '/cde-dashboard';
+        }
+
         this.county = user.county || '';
       }
     } catch {
       // Keep default user details if stored data cannot be read.
     }
+  }
+
+  private async loadEducationLevels(): Promise<void> {
+    try {
+      const levels = await firstValueFrom(
+        this.cdeService.getEducationLevels()
+      );
+
+      this.educationLevels = levels.length
+        ? levels
+        : this.fallbackLevels;
+    } catch {
+      this.educationLevels = this.fallbackLevels;
+    }
+
+    if (!this.educationLevels.includes(this.selectedLevel)) {
+      this.selectedLevel = this.educationLevels[0];
+    }
+
+    this.cdr.detectChanges();
   }
 
   onLevelChange(event: Event): void {

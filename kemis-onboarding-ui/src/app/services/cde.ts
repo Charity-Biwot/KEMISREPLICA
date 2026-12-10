@@ -1,7 +1,7 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 import {
   InstitutionDetail,
@@ -95,6 +95,22 @@ export class CdeService {
     return this.http.get<AppNotification[]>(
       `${this.apiUrl}/notifications`
     );
+  }
+
+  // Get the education levels for the top-bar dropdown.
+  // Accepts plain strings or objects like { id, name }.
+  getEducationLevels(): Observable<string[]> {
+    return this.http
+      .get<Array<string | { name: string }>>(
+        `${this.apiUrl}/education-levels`
+      )
+      .pipe(
+        map(levels =>
+          levels.map(level =>
+            typeof level === 'string' ? level : level.name
+          )
+        )
+      );
   }
 
   // Mark notification as read

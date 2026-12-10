@@ -1,0 +1,295 @@
+:host {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+  color: #263445;
+}
+
+.registered-learners-page {
+  width: 100%;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+
+  h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+    font-weight: 600;
+    color: #263445;
+  }
+
+  p {
+    margin: 0;
+    color: #7b8794;
+    font-size: 13px;
+  }
+}
+
+.refresh-button {
+  border: none;
+  background: #00aeef;
+  color: white;
+  padding: 11px 18px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #008fc5;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: fit-content;
+  min-width: 245px;
+  padding: 20px 24px;
+  margin-bottom: 25px;
+  background: #fff;
+  border: 1px solid #e8edf2;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(20, 40, 60, 0.04);
+
+  .summary-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f7fd;
+    color: #00aeef;
+    border-radius: 8px;
+
+    svg {
+      width: 25px;
+      height: 25px;
+    }
+  }
+
+  span {
+    display: block;
+    color: #788695;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  strong {
+    font-size: 25px;
+    color: #263445;
+    font-weight: 700;
+  }
+}
+
+.learners-card {
+  background: #fff;
+  border: 1px solid #e8edf2;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(20, 40, 60, 0.04);
+  overflow: hidden;
+}
+
+.table-heading {
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #edf0f3;
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: #84909c;
+    font-size: 12px;
+  }
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 310px;
+  padding: 10px 12px;
+  border: 1px solid #dce3e9;
+  border-radius: 6px;
+
+  svg {
+    width: 17px;
+    height: 17px;
+    color: #8b98a5;
+    flex-shrink: 0;
+  }
+
+  input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 11px;
+    color: #344454;
+
+    &::placeholder {
+      color: #a0aab4;
+    }
+  }
+
+  &:focus-within {
+    border-color: #00aeef;
+  }
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th {
+    padding: 15px 17px;
+    background: #f7f9fb;
+    color: #687887;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 16px 17px;
+    border-bottom: 1px solid #edf0f3;
+    color: #536170;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: #f8fcfe;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .admission-number {
+    color: #008fc5;
+    font-weight: 600;
+  }
+
+  .learner-name {
+    color: #263445;
+    font-weight: 600;
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e7f7ed;
+  color: #21864a;
+  font-size: 10px;
+  font-weight: 600;
+
+  &.inactive {
+    background: #fcebec;
+    color: #b8323c;
+  }
+}
+
+.message {
+  padding: 35px 20px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.loading-message {
+  color: #008fc5;
+}
+
+.error-message {
+  color: #b8323c;
+}
+
+.empty-state {
+  padding: 55px 20px;
+  text-align: center;
+
+  .empty-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    background: #e8f7fd;
+    color: #00aeef;
+    border-radius: 50%;
+
+    svg {
+      width: 29px;
+      height: 29px;
+    }
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    color: #354454;
+    font-size: 15px;
+  }
+
+  p {
+    margin: 0;
+    color: #87939f;
+    font-size: 12px;
+  }
+}
+
+.table-footer {
+  padding: 14px 20px;
+  border-top: 1px solid #edf0f3;
+  color: #84909c;
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  .page-heading,
+  .table-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .summary-card {
+    width: 100%;
+  }
+
+  .refresh-button {
+    width: 100%;
+  }
+}

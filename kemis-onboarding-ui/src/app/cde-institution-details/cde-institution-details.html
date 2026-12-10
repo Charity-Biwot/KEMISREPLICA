@@ -1,307 +1,295 @@
 <div class="page">
 
-  <button class="link" type="button" (click)="goBack()">
-    Back to dashboard
-  </button>
-
   <p *ngIf="loading" class="muted">Loading institution details...</p>
-
   <p *ngIf="error" class="alert" role="alert">{{ error }}</p>
   <p *ngIf="success" class="success" role="status">{{ success }}</p>
 
-  <ng-container *ngIf="!loading && institution">
+  <div class="aim-dialog" *ngIf="!loading && institution">
 
-    <!-- Institution heading -->
-    <header class="head">
-      <div>
-        <h1>{{ institution.name }}</h1>
-        <p class="muted">
-          Review institution details, assign officers and record your decision.
-        </p>
-      </div>
+    <!-- Header -->
+    <div class="aim-header">
+      <h2 class="aim-title">Institution Name - {{ institution.name }}</h2>
+      <span class="aim-badge" [ngClass]="statusClass">{{ institution.status }}</span>
+      <span class="aim-stage">CDE Review</span>
+      <button type="button" class="aim-x" (click)="goBack()" aria-label="Close">&times;</button>
+    </div>
 
-      <span class="status">{{ institution.status }}</span>
-    </header>
+    <div class="aim-body">
 
-    <!-- Institution details -->
-    <section class="card">
-      <h2>Institution details</h2>
-
-      <dl class="grid">
-        <div>
-          <dt>Institution name</dt>
-          <dd>{{ institution.name }}</dd>
-        </div>
-
-        <div>
-          <dt>Name on certificate</dt>
-          <dd>{{ institution.nameAsOnCertificate || 'Not provided' }}</dd>
-        </div>
-
-        <div>
-          <dt>UIC</dt>
-          <dd>{{ institution.uic }}</dd>
-        </div>
-
-        <div>
-          <dt>State Department</dt>
-          <dd>{{ institution.stateDepartment }}</dd>
-        </div>
-
-        <div>
-          <dt>Institution type</dt>
-          <dd>{{ institution.institutionType }}</dd>
-        </div>
-
-        <div>
-          <dt>Application type</dt>
-          <dd>{{ institution.applicationType }}</dd>
-        </div>
-
-        <div>
-          <dt>Institution level</dt>
-          <dd>{{ institution.institutionLevel }}</dd>
-        </div>
-
-        <div>
-          <dt>Email</dt>
-          <dd>{{ institution.email }}</dd>
-        </div>
-
-        <div>
-          <dt>Mobile number</dt>
-          <dd>{{ institution.mobileNumber }}</dd>
-        </div>
-
-        <div>
-          <dt>County</dt>
-          <dd>{{ institution.county }}</dd>
-        </div>
-
-        <div>
-          <dt>Sub-county</dt>
-          <dd>{{ institution.subCounty }}</dd>
-        </div>
-
-        <div>
-          <dt>Constituency</dt>
-          <dd>{{ institution.constituency }}</dd>
-        </div>
-
-        <div>
-          <dt>Certificate available</dt>
-          <dd>{{ institution.hasCertificate ? 'Yes' : 'No' }}</dd>
-        </div>
-
-        <div>
-          <dt>Certificate number</dt>
-          <dd>{{ institution.certificateNumber || 'Not provided' }}</dd>
-        </div>
-      </dl>
-    </section>
-
-    <!-- Officer assignment -->
-    <section class="card">
-      <h2>Officer assignment</h2>
-
-      <div *ngFor="let assignment of institution.assignments">
-        <p>
-          <strong>{{ assignment.role }}:</strong>
-          {{ assignment.assignedToName }}
-          <span class="muted">({{ assignment.status }})</span>
-        </p>
-      </div>
-
-      <p *ngIf="institution.assignments.length === 0" class="muted">
-        No officers have been assigned yet.
-      </p>
-
-      <label for="role">Select officer role</label>
-
-      <select
-        id="role"
-        name="role"
-        [(ngModel)]="selectedRole"
-        (ngModelChange)="changeRole()"
-        [disabled]="saving"
-      >
-        <option value="SCDE">SCDE</option>
-        <option value="CQASO">CQASO</option>
-      </select>
-
-      <label for="assignee">Select officer</label>
-
-      <select
-        id="assignee"
-        name="assignee"
-        [(ngModel)]="selectedAssigneeId"
-        [disabled]="saving"
-      >
-        <option value="">Select an officer</option>
-
-        <option *ngFor="let officer of assignees" [value]="officer.id">
-          {{ officer.fullName }}
-        </option>
-      </select>
-
-      <p *ngIf="assignees.length === 0" class="muted">
-        No available officers found for this role.
-      </p>
-
-      <button
-        class="btn"
-        type="button"
-        [disabled]="!selectedAssigneeId || saving"
-        (click)="assignOfficer()"
-      >
-        {{ saving ? 'Saving...' : 'Assign officer' }}
-      </button>
-    </section>
-
-    <!-- Inspection reports -->
-    <section class="card">
-      <h2>Inspection reports</h2>
-
-      <div *ngIf="institution.reports.length > 0; else noReports">
-        <article *ngFor="let report of institution.reports">
-          <h3>{{ report.type }}</h3>
-
-          <p>
-            <strong>Submitted by:</strong>
-            {{ report.authorName }}
-          </p>
-
-          <p>
-            <strong>Summary:</strong>
-            {{ report.summary }}
-          </p>
-
-          <p>
-            <strong>Recommendation:</strong>
-            {{ report.recommendation }}
-          </p>
-
-          <p class="muted">
-            Submitted: {{ report.submittedAt | date:'medium' }}
-          </p>
-
-          <hr />
-        </article>
-      </div>
-
-      <ng-template #noReports>
-        <p class="muted">No inspection reports have been submitted yet.</p>
-      </ng-template>
-    </section>
-
-    <!-- CDE comments -->
-    <section class="card">
-      <h2>Review comments</h2>
-
-      <div *ngFor="let comment of institution.comments">
-        <p><strong>{{ comment.authorName }}</strong></p>
-        <p>{{ comment.text }}</p>
-        <p class="muted">{{ comment.createdAt | date:'medium' }}</p>
-        <hr />
-      </div>
-
-      <p *ngIf="institution.comments.length === 0" class="muted">
-        No comments have been added.
-      </p>
-
-      <label for="comment">Add a comment</label>
-
-      <textarea
-        id="comment"
-        name="comment"
-        rows="4"
-        [(ngModel)]="commentText"
-        [disabled]="saving"
-        placeholder="Enter your review comment..."
-      ></textarea>
-
-      <button
-        class="btn"
-        type="button"
-        [disabled]="!commentText.trim() || saving"
-        (click)="addComment()"
-      >
-        Add comment
-      </button>
-    </section>
-
-    <!-- CDE final decision -->
-    <section class="card">
-      <h2>CDE decision</h2>
-
-      <ng-container *ngIf="institution.decidedAt; else pendingDecision">
-
-        <p>
-          This institution has already received a decision:
-          <strong>{{ institution.status }}</strong>
-        </p>
-
-        <p *ngIf="institution.decisionReason" class="reasons">
-          {{ institution.decisionReason }}
-        </p>
-
-        <p class="muted">
-          Decision date: {{ institution.decidedAt | date:'medium' }}
-        </p>
-
-      </ng-container>
-
-      <ng-template #pendingDecision>
-
-        <p *ngIf="!institution.canDecide" class="muted">
-          This institution is not yet ready for a CDE decision.
-          Please ensure the required officers have submitted their reports.
-        </p>
-
-        <p *ngIf="institution.canDecide" class="muted">
-          The institution is ready for your final decision.
-        </p>
-
-        <label for="decisionReason">
-          Decision reason
-        </label>
-
-        <textarea
-          id="decisionReason"
-          name="decisionReason"
-          rows="4"
-          [(ngModel)]="decisionReason"
-          [disabled]="!institution.canDecide || saving"
-          placeholder="Enter a reason for rejection, or an optional approval comment..."
-        ></textarea>
-
-        <div class="actions">
-
-          <!-- Approve button: reason is optional -->
-          <button
-            class="btn"
-            type="button"
-            [disabled]="!institution.canDecide || saving"
-            (click)="makeDecision(true)"
-          >
-            {{ saving ? 'Processing...' : 'Approve' }}
+      <!-- Tabs -->
+      <ul class="aim-tabs">
+        <li>
+          <button type="button" [class.active]="activeTab === 'form'" (click)="selectTab('form')">
+            Institution Onboarding Form
           </button>
-
-          <!-- Reject button: reason is compulsory -->
-          <button
-            class="btn danger"
-            type="button"
-            [disabled]="!institution.canDecide || !decisionReason.trim() || saving"
-            (click)="makeDecision(false)"
-          >
-            {{ saving ? 'Processing...' : 'Reject' }}
+        </li>
+        <li>
+          <button type="button" [class.active]="activeTab === 'reports'" (click)="selectTab('reports')">
+            Comments &amp; Reports
           </button>
+        </li>
+        <li>
+          <button type="button" [class.active]="activeTab === 'actions'" (click)="selectTab('actions')">
+            Actions
+          </button>
+        </li>
+      </ul>
+
+      <!-- Tab 1: Institution Onboarding Form -->
+      <div class="aim-panel" *ngIf="activeTab === 'form'">
+        <h3 class="aim-panel-title">Institution Onboarding Form</h3>
+        <p class="aim-panel-sub">Complete institution details as provided during onboarding.</p>
+
+        <section *ngFor="let section of sections" class="aim-section">
+          <h4>{{ section.title }}</h4>
+          <div class="aim-grid">
+            <div class="aim-field" *ngFor="let f of section.fields">
+              <span class="aim-label">{{ f.label }}<span *ngIf="f.required"> *</span></span>
+              <div class="aim-box">{{ display(f.key) }}</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tab 2: Comments & Reports -->
+      <div class="aim-reports" *ngIf="activeTab === 'reports'">
+
+        <div class="aim-comments-grid">
+
+          <div class="aim-card">
+            <div class="aim-card-head">
+              <div class="aim-card-title">SCDE Comments</div>
+              <div class="aim-card-sub">Read-only - View only</div>
+            </div>
+            <div class="aim-card-body">
+              <ng-container *ngIf="reportsFor('SCDE').length; else noScde">
+                <div class="aim-comment" *ngFor="let r of reportsFor('SCDE')">
+                  {{ r.recommendation || r.summary }}
+                </div>
+              </ng-container>
+              <ng-template #noScde><div class="aim-comment">No SCDE comments available.</div></ng-template>
+            </div>
+          </div>
+
+          <div class="aim-card">
+            <div class="aim-card-head">
+              <div class="aim-card-title">SCQASO Comments</div>
+              <div class="aim-card-sub">Read-only - View only</div>
+            </div>
+            <div class="aim-card-body">
+              <ng-container *ngIf="reportsFor('SCQASO').length; else noScqaso">
+                <div class="aim-comment" *ngFor="let r of reportsFor('SCQASO')">
+                  {{ r.recommendation || r.summary }}
+                </div>
+              </ng-container>
+              <ng-template #noScqaso><div class="aim-comment">No SCQASO comments available.</div></ng-template>
+            </div>
+          </div>
+
+          <div class="aim-card">
+            <div class="aim-card-head">
+              <div class="aim-card-title">CQASO Comments</div>
+              <div class="aim-card-sub">Read-only - View only</div>
+            </div>
+            <div class="aim-card-body">
+              <ng-container *ngIf="reportsFor('CQASO').length; else noCqaso">
+                <div class="aim-comment" *ngFor="let r of reportsFor('CQASO')">
+                  {{ r.recommendation || r.summary }}
+                </div>
+              </ng-container>
+              <ng-template #noCqaso><div class="aim-comment">No CQASO comments available.</div></ng-template>
+            </div>
+          </div>
 
         </div>
 
-      </ng-template>
-    </section>
+        <!-- SCQASO Inspection Report -->
+        <div class="aim-card aim-card-full">
+          <div class="aim-card-head">
+            <div class="aim-card-title">SCQASO Inspection Report</div>
+          </div>
+          <div class="aim-card-body">
+            <ng-container *ngIf="reportsFor('SCQASO').length; else noScqasoReport">
+              <div class="aim-file aim-file-stacked" *ngFor="let r of reportsFor('SCQASO')">
+                <div class="aim-file-name">{{ r.type }} Inspection Report - {{ institution.name }}</div>
+                <div class="aim-file-actions">
+                  <button type="button" class="aim-btn aim-btn-view" (click)="toggleReport(r)">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.1 8.6 1 12c1.1 3.4 5.5 7 11 7s9.9-3.6 11-7c-1.1-3.4-5.5-7-11-7zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>
+                    View Report
+                  </button>
+                  <button type="button" class="aim-btn aim-btn-download" (click)="downloadReport(r)">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3v10.2l3.6-3.6L17 11l-5 5-5-5 1.4-1.4 3.6 3.6V3h2zM5 18h14v3H5v-3z"/></svg>
+                    Download
+                  </button>
+                </div>
+                <div class="aim-report-detail" *ngIf="expandedReportKey === reportKey(r)">
+                  <p><strong>Submitted by:</strong> {{ r.authorName }}</p>
+                  <p><strong>Summary:</strong> {{ r.summary }}</p>
+                  <p><strong>Recommendation:</strong> {{ r.recommendation }}</p>
+                  <p class="muted">Submitted: {{ r.submittedAt | date:'medium' }}</p>
+                </div>
+              </div>
+            </ng-container>
+            <ng-template #noScqasoReport><div class="aim-comment">No SCQASO inspection report available.</div></ng-template>
+          </div>
+        </div>
 
-  </ng-container>
+        <!-- CQASO Inspection Report -->
+        <div class="aim-card aim-card-full">
+          <div class="aim-card-head">
+            <div class="aim-card-title">CQASO Inspection Report</div>
+          </div>
+          <div class="aim-card-body">
+            <ng-container *ngIf="reportsFor('CQASO').length; else noCqasoReport">
+              <div class="aim-file" *ngFor="let r of reportsFor('CQASO')">
+                <div class="aim-file-inline">
+                  <div class="aim-file-name">{{ r.type }} Inspection Report - {{ institution.name }}</div>
+                  <div class="aim-file-actions">
+                    <button type="button" class="aim-btn aim-btn-view" (click)="toggleReport(r)">
+                      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.1 8.6 1 12c1.1 3.4 5.5 7 11 7s9.9-3.6 11-7c-1.1-3.4-5.5-7-11-7zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>
+                      View Report
+                    </button>
+                    <button type="button" class="aim-btn aim-btn-download" (click)="downloadReport(r)">
+                      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3v10.2l3.6-3.6L17 11l-5 5-5-5 1.4-1.4 3.6 3.6V3h2zM5 18h14v3H5v-3z"/></svg>
+                      Download
+                    </button>
+                  </div>
+                </div>
+                <div class="aim-report-detail" *ngIf="expandedReportKey === reportKey(r)">
+                  <p><strong>Submitted by:</strong> {{ r.authorName }}</p>
+                  <p><strong>Summary:</strong> {{ r.summary }}</p>
+                  <p><strong>Recommendation:</strong> {{ r.recommendation }}</p>
+                  <p class="muted">Submitted: {{ r.submittedAt | date:'medium' }}</p>
+                </div>
+              </div>
+            </ng-container>
+            <ng-template #noCqasoReport><div class="aim-comment">No CQASO inspection report available.</div></ng-template>
+          </div>
+        </div>
 
+      </div>
+
+      <!-- Tab 3: Actions -->
+      <div class="aim-reports" *ngIf="activeTab === 'actions'">
+
+        <!-- Assignment and comments are only needed before a decision -->
+        <ng-container *ngIf="!institution.decidedAt">
+
+          <div class="aim-card aim-card-full">
+            <div class="aim-card-head">
+              <div class="aim-card-title">Officer Assignment</div>
+            </div>
+            <div class="aim-card-body aim-form">
+              <div *ngFor="let assignment of institution.assignments">
+                <p>
+                  <strong>{{ assignment.role }}:</strong>
+                  {{ assignment.assignedToName }}
+                  <span class="muted">({{ assignment.status }})</span>
+                </p>
+              </div>
+
+              <p *ngIf="institution.assignments.length === 0" class="muted">
+                No officers have been assigned yet.
+              </p>
+
+              <label for="role">Select officer role</label>
+              <select id="role" name="role" [(ngModel)]="selectedRole" (ngModelChange)="changeRole()" [disabled]="saving">
+                <option value="SCDE">SCDE</option>
+                <option value="CQASO">CQASO</option>
+              </select>
+
+              <label for="assignee">Select officer</label>
+              <select id="assignee" name="assignee" [(ngModel)]="selectedAssigneeId" [disabled]="saving">
+                <option value="">Select an officer</option>
+                <option *ngFor="let officer of assignees" [value]="officer.id">{{ officer.fullName }}</option>
+              </select>
+
+              <p *ngIf="assignees.length === 0" class="muted">No available officers found for this role.</p>
+
+              <button class="btn" type="button" [disabled]="!selectedAssigneeId || saving" (click)="assignOfficer()">
+                {{ saving ? 'Saving...' : 'Assign officer' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="aim-card aim-card-full">
+            <div class="aim-card-head">
+              <div class="aim-card-title">Review Comments</div>
+            </div>
+            <div class="aim-card-body aim-form">
+              <div *ngFor="let comment of institution.comments">
+                <p><strong>{{ comment.authorName }}</strong></p>
+                <p>{{ comment.text }}</p>
+                <p class="muted">{{ comment.createdAt | date:'medium' }}</p>
+                <hr />
+              </div>
+
+              <p *ngIf="institution.comments.length === 0" class="muted">No comments have been added.</p>
+
+              <label for="comment">Add a comment</label>
+              <textarea id="comment" name="comment" rows="4" [(ngModel)]="commentText" [disabled]="saving"
+                placeholder="Enter your review comment..."></textarea>
+
+              <button class="btn" type="button" [disabled]="!commentText.trim() || saving" (click)="addComment()">
+                Add comment
+              </button>
+            </div>
+          </div>
+
+        </ng-container>
+
+        <!-- Onboarding Decision -->
+        <div class="aim-card aim-card-full">
+          <div class="aim-card-head">
+            <div class="aim-card-title">Onboarding Decision</div>
+          </div>
+
+          <div class="aim-card-body aim-decision-body">
+
+            <ng-container *ngIf="institution.decidedAt; else pendingDecision">
+              <span class="aim-decision" [ngClass]="statusClass">{{ institution.status }}</span>
+              <hr class="aim-decision-line">
+              <p *ngIf="institution.decisionReason" class="reasons">{{ institution.decisionReason }}</p>
+              <p class="muted">Decision date: {{ institution.decidedAt | date:'medium' }}</p>
+            </ng-container>
+
+            <ng-template #pendingDecision>
+              <div class="aim-form aim-form-left">
+                <p *ngIf="!institution.canDecide" class="muted">
+                  This institution is not yet ready for a CDE decision.
+                  Please ensure the required officers have submitted their reports.
+                </p>
+                <p *ngIf="institution.canDecide" class="muted">
+                  The institution is ready for your final decision.
+                </p>
+
+                <label for="decisionReason">Decision reason</label>
+                <textarea id="decisionReason" name="decisionReason" rows="4" [(ngModel)]="decisionReason"
+                  [disabled]="!institution.canDecide || saving"
+                  placeholder="Enter a reason for rejection, or an optional approval comment..."></textarea>
+
+                <div class="actions">
+                  <button class="btn" type="button" [disabled]="!institution.canDecide || saving" (click)="makeDecision(true)">
+                    {{ saving ? 'Processing...' : 'Approve' }}
+                  </button>
+                  <button class="btn danger" type="button"
+                    [disabled]="!institution.canDecide || !decisionReason.trim() || saving" (click)="makeDecision(false)">
+                    {{ saving ? 'Processing...' : 'Reject' }}
+                  </button>
+                </div>
+              </div>
+            </ng-template>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="aim-footer">
+      <button type="button" class="aim-close-btn" (click)="goBack()">Close</button>
+    </div>
+
+  </div>
 </div>

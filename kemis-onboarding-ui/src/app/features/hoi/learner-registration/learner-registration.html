@@ -1,0 +1,545 @@
+
+<div class="registration-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Learner Registration</h1>
+      <p>Register a new learner in your institution.</p>
+    </div>
+  </div>
+
+  <div class="registration-card">
+
+    <div class="card-header">
+      <h2>Learner Information</h2>
+      <p>Complete the four steps below to register a learner.</p>
+    </div>
+
+    <!-- FOUR-STEP PROGRESS INDICATOR -->
+    <div class="step-progress">
+
+      <div class="step"
+           [class.active]="currentStep === 1"
+           [class.completed]="currentStep > 1"
+           (click)="goToStep(1)">
+
+        <div class="step-number">
+          <span *ngIf="currentStep <= 1">1</span>
+          <span *ngIf="currentStep > 1">✓</span>
+        </div>
+
+        <div class="step-label">
+          <strong>Personal Details</strong>
+          <small>Basic information</small>
+        </div>
+      </div>
+
+      <div class="step-line"
+           [class.completed]="currentStep > 1">
+      </div>
+
+      <div class="step"
+           [class.active]="currentStep === 2"
+           [class.completed]="currentStep > 2"
+           (click)="goToStep(2)">
+
+        <div class="step-number">
+          <span *ngIf="currentStep <= 2">2</span>
+          <span *ngIf="currentStep > 2">✓</span>
+        </div>
+
+        <div class="step-label">
+          <strong>Identification</strong>
+          <small>Birth information</small>
+        </div>
+      </div>
+
+      <div class="step-line"
+           [class.completed]="currentStep > 2">
+      </div>
+
+      <div class="step"
+           [class.active]="currentStep === 3"
+           [class.completed]="currentStep > 3"
+           (click)="goToStep(3)">
+
+        <div class="step-number">
+          <span *ngIf="currentStep <= 3">3</span>
+          <span *ngIf="currentStep > 3">✓</span>
+        </div>
+
+        <div class="step-label">
+          <strong>Education & SNE</strong>
+          <small>Learning information</small>
+        </div>
+      </div>
+
+      <div class="step-line"
+           [class.completed]="currentStep > 3">
+      </div>
+
+      <div class="step"
+           [class.active]="currentStep === 4"
+           (click)="goToStep(4)">
+
+        <div class="step-number">
+          <span>4</span>
+        </div>
+
+        <div class="step-label">
+          <strong>Parent/Guardian</strong>
+          <small>Family information</small>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div class="alert success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div class="alert error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <form
+      #learnerForm="ngForm"
+      (ngSubmit)="registerLearner(learnerForm)">
+
+      <!-- STEP 1: PERSONAL DETAILS -->
+      <div class="form-section" *ngIf="currentStep === 1">
+
+        <h3>1. Learner Personal Details</h3>
+        <p>Enter the learner's basic personal information.</p>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="admissionNumber">Admission Number *</label>
+            <input
+              id="admissionNumber"
+              type="text"
+              name="admissionNumber"
+              [(ngModel)]="learner.admissionNumber"
+              required
+              placeholder="Enter admission number">
+          </div>
+
+          <div class="form-group">
+            <label for="firstName">First Name *</label>
+            <input
+              id="firstName"
+              type="text"
+              name="firstName"
+              [(ngModel)]="learner.firstName"
+              required
+              placeholder="Enter first name">
+          </div>
+
+          <div class="form-group">
+            <label for="middleName">Middle Name</label>
+            <input
+              id="middleName"
+              type="text"
+              name="middleName"
+              [(ngModel)]="learner.middleName"
+              placeholder="Enter middle name">
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name *</label>
+            <input
+              id="lastName"
+              type="text"
+              name="lastName"
+              [(ngModel)]="learner.lastName"
+              required
+              placeholder="Enter last name">
+          </div>
+
+          <div class="form-group">
+            <label for="dateOfBirth">Date of Birth *</label>
+            <input
+              id="dateOfBirth"
+              type="date"
+              name="dateOfBirth"
+              [(ngModel)]="learner.dateOfBirth"
+              (ngModelChange)="validateLearnerAge()"
+              [max]="today"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender *</label>
+            <select
+              id="gender"
+              name="gender"
+              [(ngModel)]="learner.gender"
+              required>
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="grade">Grade *</label>
+            <select
+              id="grade"
+              name="grade"
+              [(ngModel)]="learner.grade"
+              (ngModelChange)="validateLearnerAge()"
+              required>
+              <option value="">Select grade</option>
+              <option
+                *ngFor="let gradeNumber of [1,2,3,4,5,6,7,8,9,10,11,12]"
+                [value]="'Grade ' + gradeNumber">
+                Grade {{ gradeNumber }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="passportPhoto">Learner Passport Photo</label>
+            <input
+              id="passportPhoto"
+              type="file"
+              accept="image/jpeg,image/png">
+            <small>Upload a clear passport-size photograph.</small>
+          </div>
+
+        </div>
+
+        <div class="alert error" *ngIf="ageValidationMessage">
+          {{ ageValidationMessage }}
+        </div>
+
+      </div>
+
+      <!-- STEP 2: IDENTIFICATION DETAILS -->
+      <div class="form-section" *ngIf="currentStep === 2">
+
+        <h3>2. Birth and Identification Details</h3>
+        <p>Provide the learner's birth and citizenship information.</p>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="birthCertificateNumber">
+              Birth Certificate Number *
+            </label>
+            <input
+              id="birthCertificateNumber"
+              type="text"
+              name="birthCertificateNumber"
+              [(ngModel)]="learner.birthCertificateNumber"
+              required
+              placeholder="Enter birth certificate number">
+          </div>
+
+          <div class="form-group">
+            <label for="birthCertificateDocument">
+              Birth Certificate Document
+            </label>
+            <input
+              id="birthCertificateDocument"
+              type="file"
+              accept=".pdf,image/jpeg,image/png">
+          </div>
+
+          <div class="form-group">
+            <label for="countyOfBirth">County of Birth *</label>
+            <input
+              id="countyOfBirth"
+              type="text"
+              name="countyOfBirth"
+              [(ngModel)]="learner.countyOfBirth"
+              required
+              placeholder="Enter county of birth">
+          </div>
+
+          <div class="form-group">
+            <label for="subCountyOfBirth">Sub-County of Birth *</label>
+            <input
+              id="subCountyOfBirth"
+              type="text"
+              name="subCountyOfBirth"
+              [(ngModel)]="learner.subCountyOfBirth"
+              required
+              placeholder="Enter sub-county of birth">
+          </div>
+
+          <div class="form-group">
+            <label for="locationOfBirth">Location of Birth</label>
+            <input
+              id="locationOfBirth"
+              type="text"
+              name="locationOfBirth"
+              [(ngModel)]="learner.locationOfBirth"
+              placeholder="Enter location of birth">
+          </div>
+
+          <div class="form-group">
+            <label for="citizenshipStatus">Citizenship Status *</label>
+            <select
+              id="citizenshipStatus"
+              name="citizenshipStatus"
+              [(ngModel)]="learner.citizenshipStatus"
+              required>
+              <option value="">Select citizenship status</option>
+              <option value="Kenyan">Kenyan</option>
+              <option value="Refugee">Refugee</option>
+              <option value="Expatriate">Expatriate</option>
+            </select>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- STEP 3: EDUCATION AND SNE -->
+      <div class="form-section" *ngIf="currentStep === 3">
+
+        <h3>3. Education and Special Needs Information</h3>
+        <p>Provide the learner's assessment and special-needs information.</p>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="knecAssessmentNumber">
+              KNEC Assessment Number
+            </label>
+            <input
+              id="knecAssessmentNumber"
+              type="text"
+              name="knecAssessmentNumber"
+              [(ngModel)]="learner.knecAssessmentNumber"
+              placeholder="Enter KNEC assessment number">
+            <small>Applicable to learners in Grades 4, 5 and 6.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="hasSpecialNeeds">
+              Does the learner have special needs? *
+            </label>
+            <select
+              id="hasSpecialNeeds"
+              name="hasSpecialNeeds"
+              [(ngModel)]="learner.hasSpecialNeeds"
+              required>
+              <option [ngValue]="false">No</option>
+              <option [ngValue]="true">Yes</option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="learner.hasSpecialNeeds">
+
+            <label for="specialNeedsType">
+              Type of Special Need *
+            </label>
+
+            <select
+              id="specialNeedsType"
+              name="specialNeedsType"
+              [(ngModel)]="learner.specialNeedsType"
+              [required]="learner.hasSpecialNeeds">
+
+              <option value="">Select type</option>
+              <option value="Visual Impairment (VI)">
+                Visual Impairment (VI)
+              </option>
+              <option value="Physically Handicapped (PH)">
+                Physically Handicapped (PH)
+              </option>
+              <option value="Hearing Impairment (HI)">
+                Hearing Impairment (HI)
+              </option>
+              <option value="Other">Other</option>
+
+            </select>
+
+            <small>
+              For Other, the description will be captured in the next form update.
+            </small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- STEP 4: PARENT AND GUARDIAN DETAILS -->
+      <div class="form-section" *ngIf="currentStep === 4">
+
+        <h3>4. Parent and Guardian Details</h3>
+        <p>Provide the learner's parent or guardian information.</p>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="isOrphan">Is the learner an orphan? *</label>
+            <select
+              id="isOrphan"
+              name="isOrphan"
+              [(ngModel)]="learner.isOrphan"
+              required>
+              <option [ngValue]="false">No</option>
+              <option [ngValue]="true">Yes</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- PARENT DETAILS: NON-ORPHAN -->
+        <div *ngIf="learner.isOrphan !== true">
+
+          <h4>Father's Details</h4>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="fatherFullName">Father's Full Name</label>
+              <input
+                id="fatherFullName"
+                type="text"
+                name="fatherFullName"
+                [(ngModel)]="learner.fatherFullName"
+                placeholder="Enter father's full name">
+            </div>
+
+            <div class="form-group">
+              <label for="fatherPhoneNumber">Father's Phone Number</label>
+              <input
+                id="fatherPhoneNumber"
+                type="tel"
+                name="fatherPhoneNumber"
+                [(ngModel)]="learner.fatherPhoneNumber"
+                placeholder="Enter father's phone number">
+            </div>
+
+            <div class="form-group">
+              <label for="fatherIdDocument">Father's ID Document</label>
+              <input
+                id="fatherIdDocument"
+                type="file"
+                accept=".pdf,image/jpeg,image/png">
+            </div>
+
+          </div>
+
+          <h4>Mother's Details</h4>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="motherFullName">Mother's Full Name</label>
+              <input
+                id="motherFullName"
+                type="text"
+                name="motherFullName"
+                [(ngModel)]="learner.motherFullName"
+                placeholder="Enter mother's full name">
+            </div>
+
+            <div class="form-group">
+              <label for="motherPhoneNumber">Mother's Phone Number</label>
+              <input
+                id="motherPhoneNumber"
+                type="tel"
+                name="motherPhoneNumber"
+                [(ngModel)]="learner.motherPhoneNumber"
+                placeholder="Enter mother's phone number">
+            </div>
+
+            <div class="form-group">
+              <label for="motherIdDocument">Mother's ID Document</label>
+              <input
+                id="motherIdDocument"
+                type="file"
+                accept=".pdf,image/jpeg,image/png">
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- GUARDIAN DETAILS: ORPHAN -->
+        <div *ngIf="learner.isOrphan === true">
+
+          <h4>Guardian's Details</h4>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="guardianFullName">Guardian's Full Name</label>
+              <input
+                id="guardianFullName"
+                type="text"
+                name="guardianFullName"
+                [(ngModel)]="learner.guardianFullName"
+                placeholder="Enter guardian's full name">
+            </div>
+
+            <div class="form-group">
+              <label for="guardianIdNumber">Guardian's ID Number</label>
+              <input
+                id="guardianIdNumber"
+                type="text"
+                name="guardianIdNumber"
+                [(ngModel)]="learner.guardianIdNumber"
+                placeholder="Enter guardian's ID number">
+            </div>
+
+            <div class="form-group">
+              <label for="guardianPhoneNumber">Guardian's Phone Number</label>
+              <input
+                id="guardianPhoneNumber"
+                type="tel"
+                name="guardianPhoneNumber"
+                [(ngModel)]="learner.guardianPhoneNumber"
+                placeholder="Enter guardian's phone number">
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- FORM ACTIONS -->
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="previous-button"
+          *ngIf="currentStep > 1"
+          (click)="previousStep()"
+          [disabled]="loading">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          class="next-button"
+          *ngIf="currentStep < totalSteps"
+          (click)="nextStep(learnerForm)"
+          [disabled]="loading">
+          Next
+        </button>
+
+        <button
+          type="submit"
+          class="submit-button"
+          *ngIf="currentStep === totalSteps"
+          [disabled]="loading || learnerForm.invalid || !isAgeValid">
+          {{ loading ? 'Registering...' : 'Submit Registration' }}
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+</div>

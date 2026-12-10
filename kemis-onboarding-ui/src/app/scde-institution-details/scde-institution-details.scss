@@ -17,7 +17,7 @@
   --kemis-bg: #ffffff;
 
   display: block;
-  min-height: 100vh;
+  min-height: calc(100vh - 81px);
   font-family: 'Poppins', Arial, Helvetica, sans-serif;
   color: var(--kemis-text);
   background: var(--kemis-bg);
@@ -36,246 +36,40 @@ textarea {
 
 /* =========================================================
    PAGE LAYOUT
+   The shared shell provides the sidebar and the top bar.
 ========================================================= */
 
 .details-page {
-  display: flex;
-  min-height: 100vh;
+  width: 100%;
   background: var(--kemis-bg);
 }
 
-/* =========================================================
-   SIDEBAR (static, white, blue items, red only when clicked)
-========================================================= */
-
-.sidebar {
-  position: sticky;
-  top: 0;
-  z-index: 1002;               /* keeps the pinned profile above the top bar */
-  align-self: flex-start;
-  width: 260px;
-  min-width: 260px;
-  height: 100vh;
-  overflow-y: auto;
-  padding: 0 0 20px;
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-  border-right: 1px solid #eeeeee;
-  color: var(--kemis-text);
-}
-
-/* Logo block, same height as the top bar */
-.brand {
-  order: 1;
-  height: 80px;
-  min-height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px;
-  border-bottom: 1px solid #eeeeee;
-}
-
-/* hide the "KEMIS / Education Management" text */
-.brand h2,
-.brand span {
-  display: none;
-}
-
-/* Kenya coat of arms
-   (file: public/coat-of-arms.png, or src/assets/coat-of-arms.png with
-   the URL changed to '/assets/coat-of-arms.png') */
-.brand::before {
-  content: '';
-  display: block;
-  width: 68px;
-  height: 68px;
-  background: url('/coat-of-arms.png') center / contain no-repeat;
-}
-
-/* Menu modules: large, blue, static */
-.sidebar nav {
-  order: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 26px;
-}
-
-.sidebar nav a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 92px;
-  margin: 0 10px;
-  padding: 12px 10px;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--kemis-blue);
-  font-size: 15px;
-  font-weight: 500;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition: none;
-  outline: none;
-}
-
-/* icon above the label (clipboard by default) */
-.sidebar nav a::before {
-  content: '';
-  display: block;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 8px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300AEEF' fill-rule='evenodd'><path d='M9 2h6a1 1 0 0 1 1 1v1h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V3a1 1 0 0 1 1-1zm1 2v2h4V4h-4zM8 11h8v2H8v-2zm0 4h8v2H8v-2z'/></svg>");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-}
-
-/* 1st link: Dashboard (grid icon) */
-.sidebar nav a:nth-of-type(1)::before {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300AEEF'><path d='M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z'/></svg>");
-}
-
-/* the "active" class in the HTML is ignored: items stay blue */
-.sidebar nav a.active {
-  background: transparent;
-  color: var(--kemis-blue);
-  font-weight: 500;
-}
-
-/* red only while clicked / focused */
-.sidebar nav a:active,
-.sidebar nav a:focus {
-  background: var(--kemis-red);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-/* =========================================================
-   TOP-RIGHT PROFILE + POWER ICON (one avatar, one sign out)
-========================================================= */
-
-.user-profile {
-  position: fixed;
-  top: 0;
-  right: 66px;
-  height: 80px;
-  z-index: 1001;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.user-profile strong {
-  display: block;
-  color: var(--kemis-blue);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.user-profile small {
-  display: block;
-  margin-top: 2px;
-  color: var(--kemis-muted);
-  font-size: 13px;
-}
-
-/* small caret after the name */
-.user-profile::after {
-  content: '';
-  margin-left: 4px;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 5px solid #222222;
-}
-
-.avatar {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--kemis-blue-soft);
-  color: var(--kemis-blue);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-/* Logout becomes the power icon at the far right */
-.logout-button {
-  position: fixed;
-  top: 20px;
-  right: 18px;
-  z-index: 1001;
-  width: 40px;
-  height: 40px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-size: 0;                /* hides the "Logout" text */
-  cursor: pointer;
-}
-
-.logout-button::before {
-  content: '';
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2' stroke-linecap='round'><path d='M12 2v10'/><path d='M18.4 6.6a9 9 0 1 1-12.8 0'/></svg>") center / 26px no-repeat;
-}
-
-.logout-button:active,
-.logout-button:focus {
-  background: transparent;
-  outline: none;
-}
-
-/* =========================================================
-   MAIN CONTENT + WHITE TOP BAR
-========================================================= */
-
 .main-content {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  padding: 104px 32px 32px;    /* clears the fixed top bar */
+  padding: 24px 32px 32px;
 }
 
-.main-content::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 260px;                 /* sidebar width */
-  right: 0;
-  height: 80px;
-  background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
-}
+/* =========================================================
+   PAGE HEADING: title on the left, Back to Dashboard on the right
+========================================================= */
 
-/* Page heading: big bold title like the other KEMIS pages */
-.topbar {
+.topbar,
+.page-heading {
+  position: static;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 20px;
-  margin-bottom: 26px;
+  margin: 0 0 26px;
   padding: 0;
+  background: transparent;
   border: 0;
+  box-shadow: none;
 }
 
-.topbar h2 {
+.topbar h2,
+.page-heading h2 {
   margin: 0;
   color: #111111;
   font-size: 30px;
@@ -283,7 +77,8 @@ textarea {
   line-height: 1.2;
 }
 
-.topbar p {
+.topbar p,
+.page-heading p {
   margin: 8px 0 0;
   color: var(--kemis-text);
   font-size: 15px;
@@ -311,6 +106,8 @@ textarea {
 }
 
 .back-button {
+  flex-shrink: 0;
+  margin-left: auto;
   border: 1px solid var(--kemis-border);
   background: #ffffff;
   color: var(--kemis-text);
@@ -364,8 +161,8 @@ textarea {
   border: 0;
 }
 
-/* cards whose title is a plain heading (Inspection Reports, Comments) get
-   the same banner */
+/* cards whose title is a plain heading (Inspection Reports, Comments)
+   get the same banner */
 .institution-card > h3 {
   margin: -24px -28px 24px;
   padding: 22px 28px 20px;
@@ -676,7 +473,7 @@ textarea {
 
 @media (max-width: 1100px) {
   .main-content {
-    padding: 104px 24px 24px;
+    padding: 24px 24px 24px;
   }
 
   .details-grid {
@@ -685,77 +482,8 @@ textarea {
 }
 
 @media (max-width: 900px) {
-  .details-page {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    position: static;
-    width: 100%;
-    min-width: 0;
-    height: auto;
-    padding: 0 0 15px;
-  }
-
-  .brand {
-    height: auto;
-    min-height: 0;
-    padding: 14px 10px;
-  }
-
-  .sidebar nav {
-    flex-direction: row;
-    margin-top: 12px;
-  }
-
-  .sidebar nav a {
-    flex: 1;
-    min-height: 0;
-    padding: 8px 7px;
-  }
-
-  .sidebar nav a::before {
-    width: 30px;
-    height: 30px;
-  }
-
-  /* on small screens the top bar is off; profile and logout flow in the sidebar */
   .main-content {
     padding: 20px;
-  }
-
-  .main-content::before {
-    display: none;
-  }
-
-  .user-profile {
-    position: static;
-    height: auto;
-    margin-top: 12px;
-    padding: 12px 20px;
-    border-top: 1px solid #eeeeee;
-  }
-
-  .user-profile::after {
-    display: none;
-  }
-
-  .logout-button {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0 20px;
-    padding: 14px 16px;
-    border: 1px solid var(--kemis-red);
-    border-radius: 12px;
-    background: #ffffff;
-    color: var(--kemis-red);
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  .logout-button::before {
-    display: none;
   }
 }
 
@@ -764,11 +492,17 @@ textarea {
     padding: 15px;
   }
 
-  .topbar {
+  .topbar,
+  .page-heading {
     flex-direction: column;
   }
 
-  .topbar h2 {
+  .back-button {
+    margin-left: 0;
+  }
+
+  .topbar h2,
+  .page-heading h2 {
     font-size: 26px;
   }
 
@@ -805,20 +539,4 @@ textarea {
   .report-review > .details-grid {
     padding: 13px;
   }
-}
-.sidebar .brand > div,
-.sidebar .brand h2,
-.sidebar .brand span,
-.sidebar .brand .brand-logo {
-  display: none;
-}
-
-.sidebar .brand::before {
-  content: '';
-  display: block;
-  width: 68px;
-  height: 68px;
-  border: 0;
-  border-radius: 0;
-  background: url('/coat-of-arms.png') center / contain no-repeat;
 }

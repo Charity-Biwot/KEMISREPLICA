@@ -10,15 +10,21 @@ namespace KemisOnboarding.Api.Services;
 public class InstitutionWorkflowService
 {
     private readonly ApplicationDbContext _db;
+    private readonly IInstitutionEmailSender _emailSender;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<InstitutionWorkflowService> _logger;
 
-    public InstitutionWorkflowService(ApplicationDbContext db)
+    public InstitutionWorkflowService(
+        ApplicationDbContext db,
+        IInstitutionEmailSender emailSender,
+        IConfiguration configuration,
+        ILogger<InstitutionWorkflowService> logger)
     {
         _db = db;
+        _emailSender = emailSender;
+        _configuration = configuration;
+        _logger = logger;
     }
-
-    // =========================================================
-    // CDE DASHBOARD
-    // =========================================================
 
     public async Task<CdeDashboardSummaryDto> GetDashboardSummaryAsync(
         Guid cdeUserId,
@@ -282,6 +288,24 @@ public class InstitutionWorkflowService
 
         await _db.SaveChangesAsync(ct);
 
+        await SendTestEmailSafelyAsync(
+            $"KEMIS Assignment: {institution.Name}",
+            $"""
+            Dear Officer,
+
+            You have been assigned as {req.Role} for the following institution:
+
+            Institution: {institution.Name}
+            UIC: {institution.Uic}
+            County: {institution.County}
+            Sub-County: {institution.SubCounty}
+
+            Please log in to KEMIS to review the institution and complete your assigned tasks.
+
+            KEMIS Notifications
+            """,
+            ct);
+
         return await GetDetailAsync(institutionId, cdeUserId, ct);
     }
 
@@ -324,10 +348,6 @@ public class InstitutionWorkflowService
 
         return await GetDetailAsync(institutionId, cdeUserId, ct);
     }
-
-    // =========================================================
-    // CDE APPROVAL / REJECTION
-    // =========================================================
 
     public async Task<InstitutionDetailDto> DecideAsync(
         int institutionId,
@@ -386,6 +406,44 @@ public class InstitutionWorkflowService
         }
 
         await _db.SaveChangesAsync(ct);
+
+        var decision = req.Approve ? "APPROVED" : "REJECTED";
+
+        var decisionBody = req.Approve
+            ? $"""
+              Dear Officer,
+
+              The institution onboarding application has been APPROVED.
+
+              Institution: {institution.Name}
+              UIC: {institution.Uic}
+              County: {institution.County}
+              Sub-County: {institution.SubCounty}
+
+              The CDE has completed the final approval.
+
+              KEMIS Notifications
+              """
+            : $"""
+              Dear Officer,
+
+              The institution onboarding application has been REJECTED.
+
+              Institution: {institution.Name}
+              UIC: {institution.Uic}
+              County: {institution.County}
+              Sub-County: {institution.SubCounty}
+              Reason: {req.Reason}
+
+              Please log in to KEMIS to review the decision.
+
+              KEMIS Notifications
+              """;
+
+        await SendTestEmailSafelyAsync(
+            $"KEMIS Institution {decision}: {institution.Name}",
+            decisionBody,
+            ct);
 
         return await GetDetailAsync(institutionId, cdeUserId, ct);
     }
@@ -719,7 +777,7 @@ public class InstitutionWorkflowService
 
         if (assignment.Institution.Status != OnboardingStatus.InApproval)
             throw new WorkflowException(
-                "This institution is no longer awaiting inspection.");
+                "This institution is no longer awaiting approval.");
 
         var inspection = await GetOrCreateQasoInspectionAsync(
             assignment.Id, ct);
@@ -1163,6 +1221,24 @@ public class InstitutionWorkflowService
 
         await _db.SaveChangesAsync(ct);
 
+        await SendTestEmailSafelyAsync(
+            $"KEMIS QASO Assignment: {institution.Name}",
+            $"""
+            Dear Officer,
+
+            You have been assigned as QASO for the following institution:
+
+            Institution: {institution.Name}
+            UIC: {institution.Uic}
+            County: {institution.County}
+            Sub-County: {institution.SubCounty}
+
+            Please log in to KEMIS to complete the institution inspection and submit your report.
+
+            KEMIS Notifications
+            """,
+            ct);
+
         return await GetScdeDetailAsync(
             institutionId, scdeUserId, ct);
     }
@@ -1329,6 +1405,25 @@ public class InstitutionWorkflowService
 
         await _db.SaveChangesAsync(ct);
 
+        await SendTestEmailSafelyAsync(
+            $"KEMIS Report Submitted: {institution.Name}",
+            $"""
+            Dear Officer,
+
+            An inspection report has been submitted.
+
+            Submitted by: {authorRole}
+            Institution: {institution.Name}
+            UIC: {institution.Uic}
+            Summary: {req.Summary}
+            Recommendation: {req.Recommendation}
+
+            Please log in to KEMIS to review the submitted report.
+
+            KEMIS Notifications
+            """,
+            ct);
+
         var author = await _db.Users
             .FirstOrDefaultAsync(u => u.Id == authorUserId, ct);
 
@@ -1341,10 +1436,6 @@ public class InstitutionWorkflowService
             report.Recommendation,
             report.SubmittedAt);
     }
-
-    // =========================================================
-    // DECISION READINESS
-    // =========================================================
 
     private async Task<bool> CanDecideCoreAsync(
         int institutionId,
@@ -1721,5 +1812,43 @@ public class InstitutionWorkflowService
             _ => throw new WorkflowException(
                 "Invalid assignment role.")
         };
+    }
+
+    // =========================================================
+    // SAFE TEST EMAIL HELPER
+    // =========================================================
+
+    private async Task SendTestEmailSafelyAsync(
+        string subject,
+        string body,
+        CancellationToken ct)
+    {
+        var testRecipient =
+            _configuration["EmailSettings:TestRecipientEmail"];
+
+        if (string.IsNullOrWhiteSpace(testRecipient))
+        {
+            _logger.LogWarning(
+                "Test email recipient is not configured. Email was not sent.");
+            return;
+        }
+
+        try
+        {
+            await _emailSender.SendAsync(
+                testRecipient, subject, body, ct);
+
+            _logger.LogInformation(
+                "Test workflow email sent to {Recipient}. Subject: {Subject}",
+                testRecipient,
+                subject);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Failed to send test workflow email. Subject: {Subject}",
+                subject);
+        }
     }
 }

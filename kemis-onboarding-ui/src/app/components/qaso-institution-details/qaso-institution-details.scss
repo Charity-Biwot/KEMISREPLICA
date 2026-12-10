@@ -1,7 +1,8 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 /* =========================================================
-   KEMIS DESIGN TOKENS (taken from training.kemis.go.ke)
+   KEMIS DESIGN TOKENS
 ========================================================= */
 
 :host {
@@ -19,7 +20,8 @@
   --kemis-bg: #f5f6f8;
 
   display: block;
-  min-height: 100vh;
+  width: 100%;
+  min-height: 100%;
   font-family: 'Poppins', Arial, Helvetica, sans-serif;
   color: var(--kemis-text);
   background: var(--kemis-bg);
@@ -38,250 +40,26 @@ textarea {
 
 /* =========================================================
    PAGE LAYOUT
+   Shared sidebar and global top bar are provided by CdeShell.
 ========================================================= */
 
 .details-page {
-  display: flex;
-  min-height: 100vh;
+  display: block;
+  width: 100%;
+  min-height: 100%;
   background: var(--kemis-bg);
 }
 
-/* =========================================================
-   SIDEBAR (static, white, blue items, red only when clicked)
-========================================================= */
-
-.sidebar {
-  position: sticky;           /* stays fixed while the page scrolls */
-  top: 0;
-  z-index: 1002;              /* lifts the sidebar and the pinned profile above the top bar */
-  align-self: flex-start;
-  width: 260px;
-  min-width: 260px;
-  height: 100vh;
-  overflow-y: auto;
-  padding: 0 0 20px;
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-  border-right: 1px solid #eeeeee;
-  color: var(--kemis-text);
-}
-
-/* Logo header, same height as the KEMIS top bar */
-.brand {
-  order: 1;
-  height: 80px;
-  min-height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px;
-  border-bottom: 1px solid #eeeeee;
-
-  /* hide the "KEMIS / Institution Management System" text,
-     the real UI shows only the logo */
-  > div:last-child {
-    display: none;
-  }
-}
-
-.brand-logo {
-  width: 60px;
-  height: 60px;
-  min-width: 60px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid var(--kemis-red);
-  color: var(--kemis-red);
-  font-size: 28px;
-  font-weight: 700;
-  /* coat of arms: uncomment after adding the image to src/assets
-     background: url('/assets/coat-of-arms.png') center / contain no-repeat;
-     border: 0; color: transparent; width: 64px; height: 72px; */
-}
-
-/* Menu modules: large, blue, static */
-.sidebar nav {
-  order: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 26px;
-
-  a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 92px;
-    margin: 0 10px;
-    padding: 12px 10px;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--kemis-blue);
-    font-size: 15px;
-    font-weight: 500;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition: none;          /* static, no animation */
-    outline: none;
-
-    /* icon above the label */
-    &::before {
-      content: '';
-      display: block;
-      width: 46px;
-      height: 46px;
-      margin-bottom: 8px;
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: contain;
-    }
-
-    /* 1st link: Dashboard (grid icon) */
-    &:nth-of-type(1)::before {
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300AEEF'><path d='M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z'/></svg>");
-    }
-
-    /* 2nd link: Institution Details (clipboard icon) */
-    &:nth-of-type(2)::before {
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300AEEF' fill-rule='evenodd'><path d='M9 2h6a1 1 0 0 1 1 1v1h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V3a1 1 0 0 1 1-1zm1 2v2h4V4h-4zM8 11h8v2H8v-2zm0 4h8v2H8v-2z'/></svg>");
-    }
-
-    /* the "active" class in the HTML is ignored: item stays blue */
-    &.active {
-      background: transparent;
-      color: var(--kemis-blue);
-      font-weight: 500;
-      border-left: 0;
-    }
-
-    /* red only while clicked / focused */
-    &:active,
-    &:focus {
-      background: var(--kemis-red);
-      color: #ffffff;
-      font-weight: 600;
-    }
-  }
-}
-
-/* =========================================================
-   TOP-RIGHT PROFILE + POWER ICON (like KEMIS)
-========================================================= */
-
-.user-profile {
-  position: fixed;
-  top: 0;
-  right: 66px;
-  height: 80px;
-  z-index: 1001;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-
-  strong,
-  span {
-    display: block;
-  }
-
-  strong {
-    color: var(--kemis-blue);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-
-  span {
-    margin-top: 2px;
-    color: var(--kemis-muted);
-    font-size: 13px;
-  }
-
-  /* small caret after the name */
-  &::after {
-    content: '';
-    margin-left: 4px;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid #222222;
-  }
-}
-
-.avatar {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--kemis-blue-soft);
-  color: var(--kemis-blue);
-  font-size: 18px;
-  font-weight: 700;
-  /* to use a picture: put it in src/assets and uncomment
-     background: url('/assets/avatar.png') center / cover; color: transparent; */
-}
-
-/* Logout becomes the power icon at the far right */
-.logout-button {
-  position: fixed;
-  top: 20px;
-  right: 18px;
-  z-index: 1001;
-  width: 40px;
-  height: 40px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-size: 0;               /* hides the "Logout" text */
-  cursor: pointer;
-
-  &::before {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2' stroke-linecap='round'><path d='M12 2v10'/><path d='M18.4 6.6a9 9 0 1 1-12.8 0'/></svg>") center / 26px no-repeat;
-  }
-
-  &:active,
-  &:focus {
-    background: transparent;
-    outline: none;
-  }
-}
-
-/* =========================================================
-   MAIN CONTENT
-========================================================= */
-
 .main-content {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  padding: 104px 32px 24px;   /* clears the fixed top bar */
-
-  /* white top bar across the page, like KEMIS */
-  &::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 260px;              /* sidebar width */
-    right: 0;
-    height: 80px;
-    background: #ffffff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    z-index: 1000;
-  }
+  padding: 24px 32px;
 }
+
+/* =========================================================
+   PAGE HEADING
+   Institution Inspection Details + Back + Refresh
+========================================================= */
 
 .topbar {
   display: flex;
@@ -334,7 +112,9 @@ textarea {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease,
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
     color 0.2s ease;
 }
 
@@ -464,7 +244,6 @@ button:disabled {
 
 /* =========================================================
    INSTITUTION INFORMATION
-   Labels above, values in a field-style box like KEMIS forms
 ========================================================= */
 
 .details-grid {
@@ -489,6 +268,7 @@ button:disabled {
 
   strong {
     display: block;
+    min-height: 42px;
     padding: 10px 14px;
     border: 1px solid var(--kemis-border);
     border-radius: 8px;
@@ -497,7 +277,6 @@ button:disabled {
     font-size: 14px;
     font-weight: 400;
     line-height: 1.5;
-    min-height: 42px;
     overflow-wrap: anywhere;
   }
 }
@@ -520,7 +299,7 @@ button:disabled {
 
 .status-approved {
   background: #e5f6ed;
-  color: #16834a;
+  color: #164983;
 }
 
 .status-rejected {
@@ -625,7 +404,9 @@ button:disabled {
     color: var(--kemis-text);
     font-size: 14px;
     line-height: 1.5;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
 
     &:focus {
       border-color: var(--kemis-blue);
@@ -740,7 +521,7 @@ button:disabled {
 
 @media (max-width: 1100px) {
   .main-content {
-    padding: 104px 24px 24px;
+    padding: 24px;
   }
 
   .details-grid {
@@ -749,86 +530,17 @@ button:disabled {
 }
 
 @media (max-width: 800px) {
-  .details-page {
+  .main-content {
+    padding: 20px;
+  }
+
+  .topbar {
+    align-items: flex-start;
     flex-direction: column;
   }
 
-  .sidebar {
-    position: static;
+  .header-actions {
     width: 100%;
-    min-width: 0;
-    height: auto;
-    min-height: auto;
-    padding: 0 0 15px;
-  }
-
-  .brand {
-    height: auto;
-    min-height: 0;
-    padding: 14px 10px;
-  }
-
-  .brand-logo {
-    width: 56px;
-    height: 56px;
-    min-width: 56px;
-    font-size: 26px;
-  }
-
-  .sidebar nav {
-    flex-direction: row;
-    margin-top: 12px;
-
-    a {
-      flex: 1;
-      min-height: 0;
-      padding: 8px 7px;
-
-      &::before {
-        width: 30px;
-        height: 30px;
-      }
-    }
-  }
-
-  /* on small screens the top bar is turned off and the profile
-     and logout return to normal flow inside the sidebar */
-  .main-content {
-    padding: 20px;
-
-    &::before {
-      display: none;
-    }
-  }
-
-  .user-profile {
-    position: static;
-    height: auto;
-    margin-top: 12px;
-    padding: 12px 20px;
-    border-top: 1px solid #eeeeee;
-
-    &::after {
-      display: none;
-    }
-  }
-
-  .logout-button {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0 20px;
-    padding: 14px 16px;
-    border: 1px solid var(--kemis-red);
-    border-radius: 12px;
-    background: #ffffff;
-    color: var(--kemis-red);
-    font-size: 15px;
-    font-weight: 600;
-
-    &::before {
-      display: none;
-    }
   }
 }
 
@@ -871,199 +583,5 @@ button:disabled {
   .success-button,
   .submit-button {
     width: 100%;
-  }
-}
-
-/* =========================================================
-   KEMIS TOP BAR: one avatar + one power icon (top right)
-========================================================= */
-
-.sidebar {
-  position: sticky;
-  top: 0;
-  z-index: 1002;               /* keeps the pinned profile above the page content */
-  align-self: flex-start;
-  width: 260px;
-  min-width: 260px;
-  height: 100vh;
-  overflow-y: auto;
-  background: #ffffff;
-
-  /* white top bar across the whole screen */
-  &::after {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 260px;
-    right: 0;
-    height: 80px;
-    background: #ffffff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    z-index: -1;               /* sits behind the avatar and power icon */
-  }
-}
-
-/* logo block, same height as the top bar */
-.brand {
-  height: 80px;
-  min-height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px;
-  border-bottom: 1px solid #eeeeee;
-
-  > div:last-child {
-    display: none;             /* hide "KEMIS / Institution Management System" text */
-  }
-}
-
-.brand-logo {
-  width: 60px;
-  height: 60px;
-  min-width: 60px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid #b71c1c;
-  color: #b71c1c;
-  font-size: 28px;
-  font-weight: 700;
-}
-
-/* avatar + name pinned top right */
-.user-profile {
-  position: fixed;
-  top: 0;
-  right: 66px;
-  height: 80px;
-  z-index: 1001;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-
-  strong,
-  span {
-    display: block;
-  }
-
-  strong {
-    color: #00aeef;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-
-  span {
-    margin-top: 2px;
-    color: #6b7280;
-    font-size: 13px;
-  }
-
-  &::after {
-    content: '';
-    margin-left: 4px;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid #222222;
-  }
-}
-
-.avatar {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #e6f7fd;
-  color: #00aeef;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-/* Logout turns into the power icon at the far right */
-.logout-button {
-  position: fixed;
-  top: 20px;
-  right: 18px;
-  z-index: 1001;
-  width: 40px;
-  height: 40px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-size: 0;                /* hides the "Logout" text */
-  cursor: pointer;
-
-  &::before {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2' stroke-linecap='round'><path d='M12 2v10'/><path d='M18.4 6.6a9 9 0 1 1-12.8 0'/></svg>") center / 26px no-repeat;
-  }
-
-  &:active,
-  &:focus {
-    background: transparent;
-    outline: none;
-  }
-}
-
-/* page content starts below the top bar */
-.main-content {
-  padding-top: 104px;
-}
-
-@media (max-width: 800px) {
-  .sidebar {
-    position: static;
-    width: 100%;
-    min-width: 0;
-    height: auto;
-
-    &::after {
-      display: none;
-    }
-  }
-
-  .main-content {
-    padding-top: 20px;
-  }
-
-  .user-profile {
-    position: static;
-    height: auto;
-    padding: 12px 20px;
-    border-top: 1px solid #eeeeee;
-
-    &::after {
-      display: none;
-    }
-  }
-
-  .logout-button {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0 20px;
-    padding: 14px 16px;
-    border: 1px solid #b71c1c;
-    border-radius: 12px;
-    background: #ffffff;
-    color: #b71c1c;
-    font-size: 15px;
-    font-weight: 600;
-
-    &::before {
-      display: none;
-    }
   }
 }
